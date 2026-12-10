@@ -17,12 +17,8 @@ class Login extends Component {
     let state = this.state;
 
     firebase.auth().signInWithEmailAndPassword(state.email, state.senha)
-      .then((retornoAuth) => {
-       
-        this.props.history.push({
-          pathname: '/principal',
-          state: { uid: retornoAuth.user.uid }
-        });
+      .then(() => {
+        this.props.history.push('/principal');
       })
       .catch(() => {
         this.setState({ mensagem: "Usuário não está cadastrado ou senha incorreta." });
