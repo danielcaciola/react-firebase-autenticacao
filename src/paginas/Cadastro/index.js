@@ -16,15 +16,29 @@ class Cadastro extends Component {
     this.gravar = this.gravar.bind(this);
   }
 
+  traduzirErro(error) {
+    const mensagens = {
+      'auth/email-already-in-use': 'Este e-mail já está cadastrado.',
+      'auth/invalid-email': 'O e-mail informado não é válido.',
+      'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.'
+    };
+    return mensagens[error.code] || "Erro ao cadastrar: " + error.message;
+  }
+
   gravar() {
     let state = this.state;
-    
+
+    if (!state.email || !state.senha || !state.nome || !state.sobrenome || !state.dataNascimento) {
+      this.setState({ mensagem: "Preencha todos os campos." });
+      return;
+    }
+
     firebase.auth().createUserWithEmailAndPassword(state.email, state.senha)
       .then((retornoAuth) => {
 
         let uidUsuario = retornoAuth.user.uid;
 
-        firebase.firestore().collection("usuario").doc(uidUsuario).set({
+        return firebase.firestore().collection("usuario").doc(uidUsuario).set({
           nome: state.nome,
           sobrenome: state.sobrenome,
           dataNascimento: state.dataNascimento
@@ -34,7 +48,7 @@ class Cadastro extends Component {
         });
       })
       .catch((error) => {
-        this.setState({ mensagem: "Erro ao cadastrar: " + error.message });
+        this.setState({ mensagem: this.traduzirErro(error) });
       });
   }
 
